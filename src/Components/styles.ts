@@ -1,0 +1,68 @@
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    padding: 12,
+    borderBottomWidth: 1,
+    borderColor: '#eee',
+    backgroundColor: 'white',
+  },
+  image: { width: 120, height: 80, borderRadius: 6, marginRight: 12 },
+  info: { flex: 1 },
+  name: { fontWeight: '700', fontSize: 16 },
+  model: { color: '#666' },
+  cost: { marginTop: 6, fontWeight: '600' },
+  controls: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
+  btn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#ff9d00ff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  btnText: { color: 'white', fontSize: 18, fontWeight: '700' },
+  disabled: { backgroundColor: '#ccc' },
+  qty: {
+    marginHorizontal: 12,
+    minWidth: 24,
+    textAlign: 'center',
+    fontSize: 16,
+  },
+  placeholderWrapper: {
+    width: 120,
+    height: 80,
+    marginRight: 12,
+    backgroundColor: '#f7950bff',
+    borderRadius: 6,
+    position: 'absolute',
+    top: 12,
+    left: 12,
+  },
+  footer: {
+    position: 'absolute',
+    bottom: 16,
+    left: 16,
+    right: 16,
+    backgroundColor: '#ffaa00f2',
+    padding: 12,
+    borderRadius: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    elevation: 6,
+  },
+  link: { color: '#fdfcffff', fontWeight: '700' },
+  flex: { flex: 1 },
+  item: {
+    flexDirection: 'row',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderColor: '#eee',
+  },
+  nameInCart: { fontWeight: '700' },
+  buttonCart: { padding: 4, alignItems: 'center' },
+  removeButton: { color: 'red' },
+});
+
+export default styles;
