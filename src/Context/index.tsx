@@ -7,7 +7,7 @@ import {
   Starship,
   STORAGE_KEY,
 } from '../Constants';
-import { creditsToAED } from '../Utils';
+// import { creditsToAED } from '../Utils';
 
 const initialState: CartContextType = {
   itemsInCart: [],
@@ -33,18 +33,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(itemsInCart));
+    // Debounce writes to AsyncStorage to avoid excessive disk IO on rapid cart changes
+    const t = setTimeout(() => {
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(itemsInCart));
+    }, 400);
+    return () => clearTimeout(t);
   }, [itemsInCart]);
 
   const addToCart = (shipToBeAdded: Starship, qty = 1) => {
     setItemsInCart(prev => {
       const found = prev.find(
-        prevShip => prevShip.ship.url === shipToBeAdded.url,
+        prevShip => prevShip.ship.id === shipToBeAdded.id,
       );
       if (found) {
         const newQty = Math.min(found.quantity + qty, MAX_PER_ITEM);
         return prev.map(prevShip =>
-          prevShip.ship.url === shipToBeAdded.url
+          prevShip.ship.id === shipToBeAdded.id
             ? { ...prevShip, quantity: newQty }
             : prevShip,
         );
@@ -56,15 +60,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
-  const removeFromCart = (url: string) =>
-    setItemsInCart(prev => prev.filter(prevShip => prevShip.ship.url !== url));
-  const setQuantity = (url: string, qty: number) =>
+  const removeFromCart = (id: number) =>
+    setItemsInCart(prev => prev.filter(prevShip => prevShip.ship.id !== id));
+  const setQuantity = (id: number, qty: number) =>
     setItemsInCart(prev =>
-      prev.map(prevShip =>
-        prevShip.ship.url === url
-          ? { ...prevShip, quantity: Math.max(0, Math.min(qty, MAX_PER_ITEM)) }
-          : prevShip,
-      ),
+      prev
+        .map(prevShip =>
+          prevShip.ship.id === id
+            ? { ...prevShip, quantity: Math.max(0, Math.min(qty, MAX_PER_ITEM)) }
+            : prevShip,
+        )
+        .filter(item => item.quantity > 0),
     );
   const clearCart = () => setItemsInCart([]);
 
@@ -75,7 +81,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   const subtotalAED = itemsInCart.reduce(
     (subTotal, currentShip) =>
       subTotal +
-      creditsToAED(currentShip.ship.cost_in_credits) * currentShip.quantity,
+      (currentShip.ship.price ?? 0) * currentShip.quantity,
     0,
   );
 

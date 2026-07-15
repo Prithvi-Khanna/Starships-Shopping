@@ -10,10 +10,10 @@ import styles from './styles';
 
 export default function HomeScreen({ navigation }: any) {
   const [starships, setStarShips] = useState<Starship[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(0);
   const [loadingPage, setLoadingPage] = useState(false);
   const [initialLoader, setInitialLoader] = useState(true);
-  const { addToCart, setQuantity, itemsInCart } = useCart();
+  const { addToCart, setQuantity, itemsInCart, removeFromCart } = useCart();
   const [lastPageReached, setLastPageReached] = useState(false);
   const [showApiError, setShowApiError] = useState(false);
 
@@ -26,14 +26,16 @@ export default function HomeScreen({ navigation }: any) {
     if (loadingPage) return;
     try {
       setLoadingPage(true);
-      const data = await fetchStarships(pageNumberToBeFetched);
+      const { products, total, skip } = await fetchStarships(
+        pageNumberToBeFetched,
+      );
 
-      setStarShips(prev => [...prev, ...data.results]);
-      if (data.next) setCurrentPage(pageNumberToBeFetched + 1);
+      setStarShips(prev => [...prev, ...products]);
+      if (total - skip >= 10) setCurrentPage(pageNumberToBeFetched + 10);
       else setLastPageReached(true);
     } catch (err) {
-      // console.log('ERROR-FETCHING-STARSHIPS---', err);
-      if (pageNumberToBeFetched === 1) setShowApiError(true);
+      console.log('ERROR-FETCHING-STARSHIPS---', err);
+      if (pageNumberToBeFetched === 0) setShowApiError(true);
     } finally {
       setInitialLoader(false);
       setLoadingPage(false);
@@ -42,7 +44,7 @@ export default function HomeScreen({ navigation }: any) {
 
   const renderItem = ({ item: currentStarShip }: { item: Starship }) => {
     const found = itemsInCart.find(
-      starshipFound => starshipFound.ship.url === currentStarShip.url,
+      starshipFound => starshipFound.ship.id === currentStarShip.id,
     );
     const existingQty = found?.quantity ?? 0;
     return (
@@ -73,8 +75,14 @@ export default function HomeScreen({ navigation }: any) {
   );
 
   const handleRemove = useCallback(
-    (ship: Starship, qty: number) => setQuantity(ship.url, qty - 1),
-    [setQuantity],
+    (ship: Starship, qty: number) => {
+      if (qty <= 1) {
+        removeFromCart(ship.id);
+      } else {
+        setQuantity(ship.id, qty - 1);
+      }
+    },
+    [setQuantity, removeFromCart],
   );
 
   const getItemLayout = useCallback(
@@ -111,7 +119,8 @@ export default function HomeScreen({ navigation }: any) {
       <View style={styles.flex1}>
         <FlatList
           data={starships}
-          keyExtractor={(starship, index) => `${starship.url}_${index}`}
+          extraData={itemsInCart}
+          keyExtractor={(starship, index) => `${starship.id}_${index}`}
           renderItem={renderItem}
           onEndReached={handleOnEndReached}
           onEndReachedThreshold={0.4}

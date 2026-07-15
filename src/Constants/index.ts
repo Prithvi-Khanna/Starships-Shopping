@@ -1,11 +1,16 @@
 export interface Starship {
-  name: string;
-  model: string;
-  manufacturer: string;
-  cost_in_credits: string;
+  title: string;
+  category: string;
+  brand: string;
+  price: number;
   crew: string;
   passengers: string;
   url: string;
+  description: string;
+  id: number;
+  stock?: number;
+  // reviews: number;
+  images: string[];
 }
 
 export interface CartItem {
@@ -16,8 +21,8 @@ export interface CartItem {
 export interface CartContextType {
   itemsInCart: CartItem[];
   addToCart: (ship: Starship, qty?: number) => void;
-  removeFromCart: (url: string) => void;
-  setQuantity: (url: string, qty: number) => void;
+    removeFromCart: (id: number) => void;
+    setQuantity: (id: number, qty: number) => void;
   clearCart: () => void;
   totalQuantity: number;
   subtotalAED: number;
@@ -25,7 +30,7 @@ export interface CartContextType {
 
 export type StarshipSearchCache = Record<string, Starship[]>;
 
-export const BASE = 'https://swapi.dev/api';
+export const BASE = 'https://dummyjson.com/';
 
 export const STORAGE_KEY = 'STARSHIPS_CART_V1';
 export const MAX_PER_ITEM = 5;

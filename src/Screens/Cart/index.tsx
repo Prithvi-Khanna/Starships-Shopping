@@ -34,7 +34,7 @@ export default function CartScreen() {
         <Text style={[styles.title, styles.paymentMethod]}>Your Cart</Text>
         <FlatList
           data={starshipsInCart}
-          keyExtractor={(starship, index) => `${starship.ship.url}_${index}`}
+          keyExtractor={(starship, index) => `${starship.ship.id}_${index}`}
           renderItem={renderItem}
           ListEmptyComponent={<Text>No Starships in cart</Text>}
           removeClippedSubviews={true}

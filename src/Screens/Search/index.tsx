@@ -8,7 +8,7 @@ import {
   Button,
 } from 'react-native';
 import { searchStarships } from '../../API/Starships';
-import { Starship, StarshipSearchCache } from '../../Constants';
+import { Starship, StarshipSearchCache, CARD_HEIGHT, CARD_MARGIN } from '../../Constants';
 import { useCart } from '../../Context/index';
 import StarshipCard from '../../Components/StarshipCard';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,7 +19,7 @@ export default function SearchScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
   const [starShipResults, setStarShipResults] = useState<Starship[]>([]);
   const [loading, setLoading] = useState(false);
-  const { addToCart, setQuantity, itemsInCart } = useCart();
+  const { addToCart, setQuantity, itemsInCart, removeFromCart } = useCart();
   const [showApiError, setShowApiError] = useState(false);
   const [searchedStarShips, setSearchedStarShips] =
     useState<StarshipSearchCache>({});
@@ -56,7 +56,7 @@ export default function SearchScreen({ navigation }: any) {
 
   const renderItem = ({ item: currentStarShip }: { item: Starship }) => {
     const found = itemsInCart.find(
-      starshipFound => starshipFound.ship.url === currentStarShip.url,
+      starshipFound => starshipFound.ship.id === currentStarShip.id,
     );
     const existingQty = found?.quantity ?? 0;
     return (
@@ -69,14 +69,29 @@ export default function SearchScreen({ navigation }: any) {
     );
   };
 
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: CARD_HEIGHT + CARD_MARGIN,
+      offset: (CARD_HEIGHT + CARD_MARGIN) * index,
+      index,
+    }),
+    [],
+  );
+
   const handleAdd = useCallback(
     (ship: Starship) => addToCart(ship),
     [addToCart],
   );
 
   const handleRemove = useCallback(
-    (ship: Starship, qty: number) => setQuantity(ship.url, qty - 1),
-    [setQuantity],
+    (ship: Starship, qty: number) => {
+      if (qty <= 1) {
+        removeFromCart(ship.id);
+      } else {
+        setQuantity(ship.id, qty - 1);
+      }
+    },
+    [setQuantity, removeFromCart],
   );
 
   const handleRetry = () => {
@@ -112,8 +127,10 @@ export default function SearchScreen({ navigation }: any) {
         )}
         <FlatList
           data={starShipResults}
-          keyExtractor={(starship, index) => `${starship.url}_${index}`}
+          extraData={itemsInCart}
+          keyExtractor={(starship, index) => `${starship.id}_${index}`}
           renderItem={renderItem}
+          getItemLayout={getItemLayout}
           initialNumToRender={8}
           maxToRenderPerBatch={10}
           windowSize={5}

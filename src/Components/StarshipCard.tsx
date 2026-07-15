@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { Starship } from '../Constants';
-import { creditsToAED } from '../Utils';
+// import { creditsToAED } from '../Utils';
 import styles from './styles';
+import { useCart } from '../Context';
 
 interface Props {
   ship: Starship;
@@ -19,23 +20,26 @@ const StarshipCard: React.FC<Props> = ({
   onRemove,
   maxPerItem = 5,
 }) => {
+  const { removeFromCart } = useCart();
   const [loadError, setLoadError] = useState(true);
-  const [imageToDisplay, setImageToDisplay] = useState(
-    'https://picsum.photos/seed/1/200/120',
-  );
 
-  const costAED = creditsToAED(ship.cost_in_credits).toFixed(2);
+  // Prefer product image; fallback to a deterministic seeded image using id
+  const imageUri = ship.images && ship.images.length > 0
+    ? ship.images[0]
+    : `https://picsum.photos/seed/${ship.id}/200/120`;
 
-  useEffect(() => {
-    const id = Math.random() * 1000;
-    const img = `https://picsum.photos/seed/${id}/200/120`;
-    setImageToDisplay(img);
-  }, []);
+  // const costAED = creditsToAED(ship.cost_in_credits).toFixed(2);
+  const costAED = (ship.price ?? 0).toFixed(2);
+
+  const handleOnRemove = () => {
+    if (quantity === 1) removeFromCart(ship.id);
+    else onRemove?.();
+  };
 
   return (
     <View style={styles.card}>
       <Image
-        source={{ uri: imageToDisplay }}
+        source={{ uri: imageUri }}
         style={styles.image}
         onError={() => setLoadError(true)}
         onLoadStart={() => setLoadError(true)}
@@ -43,12 +47,12 @@ const StarshipCard: React.FC<Props> = ({
       />
       {loadError ? <View style={styles.placeholderWrapper} /> : null}
       <View style={styles.info}>
-        <Text style={styles.name}>{ship.name}</Text>
-        <Text style={styles.model}>{ship.model}</Text>
+        <Text style={styles.name}>{ship.title}</Text>
+        <Text style={styles.model}>{ship.brand}</Text>
         <Text style={styles.cost}>AED {costAED}</Text>
         <View style={styles.controls}>
           <TouchableOpacity
-            onPress={onRemove}
+            onPress={handleOnRemove}
             disabled={quantity <= 0}
             style={[styles.btn, quantity <= 0 && styles.disabled]}
           >
@@ -70,7 +74,7 @@ const StarshipCard: React.FC<Props> = ({
 
 export default React.memo(StarshipCard, (prev, next) => {
   return (
-    prev.ship.url === next.ship.url &&
+    prev.ship.id === next.ship.id &&
     prev.quantity === next.quantity &&
     prev.maxPerItem === next.maxPerItem
   );
